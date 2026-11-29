@@ -91,9 +91,9 @@ func Apply(name string, val any, args []string) (any, error) {
 	case "camelCase":
 		val = strutil.CamelCase(str, args...)
 	case "URLEncode":
-		val = strutil.URLEncode(str)
+		val = URLEncode(str)
 	case "URLDecode":
-		val = strutil.URLDecode(str)
+		val = URLDecode(str)
 	case "escapeJS":
 		val = strutil.EscapeJS(str)
 	case "escapeHTML":
