@@ -54,7 +54,7 @@ func Apply(name string, val any, args []string) (any, error) {
 	var str string
 
 	// up: support filter pointer string value
-	if poStr, ok := val.(*string); ok {
+	if poStr, ok := val.(*string); ok && poStr != nil {
 		str = *poStr
 	} else if str, ok = val.(string); !ok {
 		return nil, fmt.Errorf("filter: '%s' only use for string type, input %T", name, val)
