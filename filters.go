@@ -77,27 +77,17 @@ func Name(name string) string {
 
 // Trim string
 func Trim(s string, cutSet ...string) string {
-	if len(cutSet) > 0 && cutSet[0] != "" {
-		return strings.Trim(s, cutSet[0])
-	}
-	return strings.TrimSpace(s)
+	return strutil.Trim(s, cutSet...)
 }
 
 // TrimLeft char in the string.
 func TrimLeft(s string, cutSet ...string) string {
-	if len(cutSet) > 0 {
-		return strings.TrimLeft(s, cutSet[0])
-	}
-
-	return strings.TrimLeft(s, " ")
+	return strutil.TrimLeft(s, cutSet...)
 }
 
 // TrimRight char in the string.
 func TrimRight(s string, cutSet ...string) string {
-	if len(cutSet) > 0 {
-		return strings.TrimRight(s, cutSet[0])
-	}
-	return strings.TrimRight(s, " ")
+	return strutil.TrimRight(s, cutSet...)
 }
 
 // TrimStrings trim string slice item.
