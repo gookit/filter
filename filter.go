@@ -75,6 +75,12 @@ func Apply(name string, val any, args []string) (any, error) {
 	case "email":
 		val = strutil.FilterEmail(str)
 	case "substr":
+		// substr needs both a position and a length. Without them the call
+		// below indexes an empty args slice and panics, so report the missing
+		// arguments instead. eg: rule "substr" or "substr:1"
+		if len(args) < 2 {
+			return nil, fmt.Errorf("filter: '%s' requires 2 arguments, got %d", name, len(args))
+		}
 		val = strutil.Substr(str, MustInt(args[0]), MustInt(args[1]))
 	case "lower":
 		val = strutil.Lowercase(str)
