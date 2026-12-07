@@ -123,54 +123,57 @@ func URLDecode(s string) string {
 }
 
 // Unique value in the given array, slice.
+//
+// The first occurrence of a value is kept and the others are dropped, so the
+// result keeps the order of the input slice.
 func Unique(val any) any {
 	switch tv := val.(type) {
 	case []int:
-		mp := make(map[int]int)
+		mp := make(map[int]int, len(tv))
+		ns := make([]int, 0, len(tv))
 		for _, sVal := range tv {
+			if _, has := mp[sVal]; has {
+				continue
+			}
 			mp[sVal] = 1
+			ns = append(ns, sVal)
 		}
 
 		// no repeat value
-		if len(tv) == len(mp) {
+		if len(tv) == len(ns) {
 			return tv
-		}
-
-		var ns []int
-		for sVal := range mp {
-			ns = append(ns, sVal)
 		}
 		return ns
 	case []int64:
-		mp := make(map[int64]int)
+		mp := make(map[int64]int, len(tv))
+		ns := make([]int64, 0, len(tv))
 		for _, sVal := range tv {
+			if _, has := mp[sVal]; has {
+				continue
+			}
 			mp[sVal] = 1
+			ns = append(ns, sVal)
 		}
 
 		// no repeat value
-		if len(tv) == len(mp) {
+		if len(tv) == len(ns) {
 			return tv
-		}
-
-		var ns []int64
-		for sVal := range mp {
-			ns = append(ns, sVal)
 		}
 		return ns
 	case []string:
-		mp := make(map[string]int)
+		mp := make(map[string]int, len(tv))
+		ns := make([]string, 0, len(tv))
 		for _, sVal := range tv {
+			if _, has := mp[sVal]; has {
+				continue
+			}
 			mp[sVal] = 1
+			ns = append(ns, sVal)
 		}
 
 		// no repeat value
-		if len(tv) == len(mp) {
+		if len(tv) == len(ns) {
 			return tv
-		}
-
-		var ns []string
-		for sVal := range mp {
-			ns = append(ns, sVal)
 		}
 		return ns
 	}
