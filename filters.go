@@ -125,60 +125,77 @@ func URLDecode(s string) string {
 // Unique value in the given array, slice.
 //
 // The first occurrence of a value is kept and the others are dropped, so the
-// result keeps the order of the input slice.
+// result keeps the order of the input slice. A slice without duplicates is
+// returned as is.
 func Unique(val any) any {
 	switch tv := val.(type) {
 	case []int:
-		mp := make(map[int]int, len(tv))
-		ns := make([]int, 0, len(tv))
-		for _, sVal := range tv {
-			if _, has := mp[sVal]; has {
-				continue
-			}
-			mp[sVal] = 1
-			ns = append(ns, sVal)
-		}
-
-		// no repeat value
-		if len(tv) == len(ns) {
-			return tv
-		}
-		return ns
+		return uniqueSlice(tv)
 	case []int64:
-		mp := make(map[int64]int, len(tv))
-		ns := make([]int64, 0, len(tv))
-		for _, sVal := range tv {
-			if _, has := mp[sVal]; has {
-				continue
-			}
-			mp[sVal] = 1
-			ns = append(ns, sVal)
-		}
-
-		// no repeat value
-		if len(tv) == len(ns) {
-			return tv
-		}
-		return ns
+		return uniqueSlice(tv)
 	case []string:
-		mp := make(map[string]int, len(tv))
-		ns := make([]string, 0, len(tv))
-		for _, sVal := range tv {
-			if _, has := mp[sVal]; has {
-				continue
-			}
-			mp[sVal] = 1
-			ns = append(ns, sVal)
-		}
-
-		// no repeat value
-		if len(tv) == len(ns) {
-			return tv
-		}
-		return ns
+		return uniqueSlice(tv)
 	}
 
 	return val
+}
+
+// smallUniqueN is the slice length up to which uniqueSlice compares values by
+// scanning the kept ones instead of building a map. A map costs an allocation
+// that a short slice rarely earns back.
+const smallUniqueN = 16
+
+// uniqueSlice keeps the first occurrence of every value and drops the others, so
+// the result keeps the input order. The result is only allocated at the first
+// duplicate: a slice without duplicates is returned as is, and a short one needs
+// no map either.
+func uniqueSlice[T comparable](s []T) []T {
+	if len(s) < 2 {
+		return s
+	}
+
+	useMap := len(s) > smallUniqueN
+	var seen map[T]struct{}
+	if useMap {
+		seen = make(map[T]struct{}, len(s))
+	}
+
+	var out []T
+	for i, v := range s {
+		kept := s[:i]
+		if out != nil {
+			kept = out
+		}
+
+		var dup bool
+		if useMap {
+			_, dup = seen[v]
+			seen[v] = struct{}{}
+		} else {
+			for _, keptVal := range kept {
+				if keptVal == v {
+					dup = true
+					break
+				}
+			}
+		}
+
+		if dup {
+			if out == nil { // first duplicate: copy the values kept so far
+				out = make([]T, i, len(s))
+				copy(out, s[:i])
+			}
+			continue
+		}
+		if out != nil {
+			out = append(out, v)
+		}
+	}
+
+	if out == nil { // no repeated value
+		return s
+	}
+	return out
 }
 
 // Substr cut string
