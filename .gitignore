@@ -1,0 +1,18 @@
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS files
+.DS_Store
+
+# Test and coverage output
+*.test
+*.out
+*.prof
+coverage.*
+
+# Local Go workspace
+go.work
+go.work.sum

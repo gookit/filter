@@ -30,7 +30,7 @@ Quick usage:
 str := filter.MustString(23) // "23"
 
 intVal, err := filter.Int("20") // int(20)
-strings := filter.Str2Slice("a,b, c", ",") // []string{"a", "b", "c"}
+strings := filter.StrToSlice("a,b, c", ",") // []string{"a", "b", "c"}
 ```
 
 ## 过滤Map
@@ -80,9 +80,9 @@ map[string]interface {}{
     "remember":true, 
     "sub1":[]int{1, 2}, 
     "tags":[]string{"go", "lib"}, 
-    "ids":[]int{2, 1}, 
+    "ids":[]int{1, 2}, 
     "str1":"word", 
-    "name":"INHERE", 
+    "name":"Inhere", 
     "age":50, 
     "money":50.34
 }
@@ -91,16 +91,16 @@ map[string]interface {}{
 ## Filters & Converters
 
 - `ToBool/Bool(s string) (bool, error)`
-- `ToFloat/Float(v interface{}) (float64, error)`
+- `ToFloat/Float(s string) (float64, error)`
 - `ToInt/Int(v interface{}) (int, error)`
-- `ToUint/Uint(v interface{}) (uint64, error)`
+- `ToUint/Uint(v interface{}) (uint, error)`
 - `ToInt64/Int64(v interface{}) (int64, error)`
 - `ToString/String(v interface{}) (string, error)`
 - `MustBool(s string) bool`
 - `MustFloat(s string) float64`
-- `MustInt(s string) int`
-- `MustInt64(s string) int64`
-- `MustUint(s string) uint64`
+- `MustInt(v interface{}) int`
+- `MustInt64(v interface{}) int64`
+- `MustUint(v interface{}) uint`
 - `MustString(v interface{}) string`
 - `Trim(s string, cutSet ...string) string`
 - `TrimLeft(s string, cutSet ...string) string`
