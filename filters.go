@@ -198,8 +198,14 @@ func uniqueSlice[T comparable](s []T) []T {
 	return out
 }
 
-// Substr cut string
+// Substr cut string.
+//
+// A negative pos is treated as 0, so the result starts at the beginning of the
+// string instead of panicking with a slice bounds error.
 func Substr(s string, pos, length int) string {
+	if pos < 0 {
+		pos = 0
+	}
 	return strutil.Substr(s, pos, length)
 }
 
