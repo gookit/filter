@@ -81,7 +81,7 @@ func Apply(name string, val any, args []string) (any, error) {
 		if len(args) < 2 {
 			return nil, fmt.Errorf("filter: '%s' requires 2 arguments, got %d", name, len(args))
 		}
-		val = strutil.Substr(str, MustInt(args[0]), MustInt(args[1]))
+		val = Substr(str, MustInt(args[0]), MustInt(args[1]))
 	case "lower":
 		val = strutil.Lowercase(str)
 	case "upper":
