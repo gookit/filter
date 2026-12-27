@@ -163,6 +163,20 @@ func TestFiltration_AddRule(t *testing.T) {
 	is.Eq("invalid input parameter", f.Err().Error())
 }
 
+func TestFiltration_AddRuleTrailingColon(t *testing.T) {
+	is := assert.New(t)
+	f := New(map[string]any{
+		"tags": "go:lib,cli",
+		"name": ":_Demo_:",
+	})
+	f.AddRule("tags", "str2arr::")
+	f.AddRule("name", "|lower|trim:_:|")
+
+	is.NoErr(f.Filtering())
+	is.Eq([]string{"go", "lib,cli"}, f.SafeVal("tags"))
+	is.Eq("demo", f.SafeVal("name"))
+}
+
 func TestFiltration_Filtering(t *testing.T) {
 	is := assert.New(t)
 
