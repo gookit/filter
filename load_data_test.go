@@ -7,6 +7,34 @@ import (
 	"github.com/gookit/filter"
 )
 
+func TestFilteringAppliesAppendedRulesOnce(t *testing.T) {
+	f := filter.New(map[string]any{"name": " alice "})
+	calls := 0
+	f.AddRule("name", func(value any) (any, error) {
+		calls++
+		return strings.TrimSpace(value.(string)), nil
+	})
+	if err := f.Filtering(); err != nil {
+		t.Fatal(err)
+	}
+
+	f.AddRule("name", "upper")
+	if err := f.Filtering(); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.String("name"); got != "ALICE" || calls != 1 {
+		t.Fatalf("name = %q, first rule ran %d times", got, calls)
+	}
+
+	f.LoadData(map[string]any{"name": " bob "})
+	if err := f.Filtering(); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.String("name"); got != "BOB" || calls != 2 {
+		t.Fatalf("after LoadData: name = %q, first rule ran %d times", got, calls)
+	}
+}
+
 func TestLoadDataReappliesRules(t *testing.T) {
 	calls := 0
 	f := filter.New(map[string]any{"value": " first "})
