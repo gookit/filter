@@ -90,7 +90,8 @@ func (f *Filtration) AddRule(field string, rule any) *Rule {
 
 	if strRule, ok := rule.(string); ok {
 		strRule = strings.TrimSpace(strRule)
-		rules := strutil.Split(strings.Trim(strRule, "|:"), "|")
+		// A trailing colon can be part of the last argument, as in "str2arr::".
+		rules := strutil.Split(strings.TrimLeft(strRule, "|:"), "|")
 
 		if len(rules) == 0 {
 			panic("filter: invalid 'rule' params, cannot be empty")
