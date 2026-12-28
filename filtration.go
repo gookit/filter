@@ -14,8 +14,8 @@ type Filtration struct {
 	err error
 	// raw data
 	data map[string]any
-	// mark has apply filters
-	filtered bool
+	// Number of rules already applied to the current data.
+	applied int
 	// filtered and clean data
 	cleanData map[string]any
 	// filter rules
@@ -41,7 +41,7 @@ func (f *Filtration) LoadData(data map[string]any) {
 // ResetData reset raw and filtered data
 func (f *Filtration) ResetData(resetRaw bool) {
 	f.err = nil
-	f.filtered = false
+	f.applied = 0
 
 	// reset data.
 	if resetRaw {
@@ -54,7 +54,7 @@ func (f *Filtration) ResetData(resetRaw bool) {
 // ResetRules reset rules and filtered data
 func (f *Filtration) ResetRules() {
 	f.err = nil
-	f.filtered = false
+	f.applied = 0
 
 	// clear rules
 	f.filterRules = f.filterRules[:0]
@@ -130,19 +130,18 @@ func (f *Filtration) Sanitize() error {
 
 // Filtering apply all filter rules, filtering data
 func (f *Filtration) Filtering() error {
-	if f.filtered || f.err != nil {
+	if f.err != nil {
 		return f.err
 	}
 
-	// apply rule to validate data.
-	for _, rule := range f.filterRules {
-		if err := rule.Apply(f); err != nil { // has error
+	// Rules added since the last call build on the existing clean data.
+	for _, rule := range f.filterRules[f.applied:] {
+		if err := rule.Apply(f); err != nil {
 			f.err = err
 			break
 		}
+		f.applied++
 	}
-
-	f.filtered = true
 	return f.err
 }
 
