@@ -209,11 +209,21 @@ func (f *Filtration) Int64(key string) int64 {
 }
 
 // Bool value get from the filtered data.
+//
+// A string value is parsed like MustBool, eg "yes", "1", "on". Any other value
+// that is not a bool gives false instead of panicking.
 func (f *Filtration) Bool(key string) bool {
-	if val, ok := f.Safe(key); ok {
-		return val.(bool)
+	val, ok := f.Safe(key)
+	if !ok {
+		return false
 	}
 
+	switch tv := val.(type) {
+	case bool:
+		return tv
+	case string:
+		return MustBool(tv)
+	}
 	return false
 }
 
