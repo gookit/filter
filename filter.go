@@ -9,6 +9,8 @@ package filter
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/gookit/goutil/arrutil"
 	"github.com/gookit/goutil/maputil"
@@ -81,7 +83,15 @@ func Apply(name string, val any, args []string) (any, error) {
 		if len(args) < 2 {
 			return nil, fmt.Errorf("filter: '%s' requires 2 arguments, got %d", name, len(args))
 		}
-		val = Substr(str, MustInt(args[0]), MustInt(args[1]))
+		pos, err := strconv.Atoi(strings.TrimSpace(args[0]))
+		if err != nil {
+			return nil, fmt.Errorf("filter: '%s' invalid position %q: %w", name, args[0], err)
+		}
+		length, err := strconv.Atoi(strings.TrimSpace(args[1]))
+		if err != nil {
+			return nil, fmt.Errorf("filter: '%s' invalid length %q: %w", name, args[1], err)
+		}
+		val = Substr(str, pos, length)
 	case "lower":
 		val = strutil.Lowercase(str)
 	case "upper":
