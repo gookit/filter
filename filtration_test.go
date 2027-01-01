@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gookit/goutil/x/assert"
 )
@@ -175,6 +176,20 @@ func TestFiltration_AddRuleTrailingColon(t *testing.T) {
 	is.NoErr(f.Filtering())
 	is.Eq([]string{"go", "lib,cli"}, f.SafeVal("tags"))
 	is.Eq("demo", f.SafeVal("name"))
+}
+
+func TestFiltration_AddRuleTimeLayoutWithComma(t *testing.T) {
+	want := time.Date(2025, time.April, 4, 12, 34, 56, 0, time.UTC)
+	for _, tc := range []struct{ name, layout string }{
+		{"str2time", time.RFC1123},
+		{"strToTime", "January 2, 2006 15:04:05 MST"},
+	} {
+		f := New(map[string]any{"published": want.Format(tc.layout)})
+		f.AddRule("published", tc.name+":"+tc.layout)
+
+		assert.NoErr(t, f.Filtering(), tc.name)
+		assert.Eq(t, want, f.SafeVal("published"), tc.name)
+	}
 }
 
 func TestFiltration_Filtering(t *testing.T) {

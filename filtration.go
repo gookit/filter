@@ -348,7 +348,7 @@ func (r *Rule) Apply(f *Filtration) (err error) {
 
 		// call built-in filters
 		for i, name := range r.filters {
-			args := parseArgString(r.filterArgs[i])
+			args := parseArgString(name, r.filterArgs[i])
 			val, err = Apply(name, val, args)
 			if err != nil {
 				return err
