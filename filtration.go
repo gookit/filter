@@ -56,8 +56,8 @@ func (f *Filtration) ResetRules() {
 	f.err = nil
 	f.applied = 0
 
-	// clear rules
-	f.filterRules = f.filterRules[:0]
+	// Drop the backing array so it cannot keep old rules and their closures alive.
+	f.filterRules = nil
 
 	// clear cleanData
 	f.cleanData = make(map[string]any)
