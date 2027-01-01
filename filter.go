@@ -130,13 +130,17 @@ func GetByPath(key string, mp map[string]any) (any, bool) {
 	return maputil.GetByPath(key, mp)
 }
 
-func parseArgString(argStr string) (ss []string) {
+func parseArgString(name, argStr string) (ss []string) {
 	if argStr == "" { // no arg
 		return
 	}
 
 	if len(argStr) == 1 { // one char
 		return []string{argStr}
+	}
+	// A time layout can contain literal commas, as in time.RFC1123.
+	if strings.Contains(argStr, ",") && Name(name) == "strToTime" {
+		return []string{strings.TrimSpace(argStr)}
 	}
 	return strutil.Split(argStr, ",")
 }
