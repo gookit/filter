@@ -120,6 +120,11 @@ func Apply(name string, val any, args []string) (any, error) {
 		val = strutil.ToSlice(str, args...)
 	case "strToTime":
 		val, err = strutil.ToTime(str, args...)
+	default:
+		// An unknown name can only be a typo: there is no way to register
+		// custom filters by name. Returning the input unchanged would
+		// silently pass unfiltered data, so report it instead.
+		return nil, fmt.Errorf("filter: unknown filter '%s'", name)
 	}
 
 	return val, err
